@@ -2,71 +2,127 @@
 <html>
 <head>
   <title>FUTMinna Cyber Portal</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
-    body { background-color: #0d1117; color: #00ff41; font-family: monospace; padding: 20px; }
-    .box { border: 1px solid #00ff41; padding: 15px; margin-bottom: 20px; max-width: 350px; }
-    input { width: 90%; padding: 8px; margin: 6px 0; background: #161b22; color: white; border: 1px solid #00ff41; }
-    button { padding: 8px 15px; background: #00ff41; color: black; font-weight: bold; border: none; cursor: pointer; margin-top: 5px; }
+    body {
+      background: linear-gradient(rgba(10, 15, 20, 0.78), rgba(10, 15, 20, 0.86)),
+                  url('FUTMINNA.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #00ff41;
+      font-family: monospace;
+      padding: 20px;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .box {
+      background-color: rgba(13, 17, 23, 0.90);
+      border: 1px solid #00ff41;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 380px;
+      box-shadow: 0 0 15px rgba(0, 255, 65, 0.25);
+    }
+    input {
+      width: 92%;
+      padding: 10px;
+      margin: 8px 0;
+      background: #161b22;
+      color: white;
+      border: 1px solid #00ff41;
+      border-radius: 4px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #00ff41;
+      color: black;
+      font-weight: bold;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    h1 { text-align: center; text-shadow: 0 0 8px #00ff41; }
   </style>
 </head>
 <body>
 
   <h1>FUTMinna Cyber Portal</h1>
 
-  <!-- SIGN UP SECTION -->
+  <!-- SIGN UP & LOGIN SECTION -->
   <div class="box" id="authSection">
     <h3>1. Create Account (Sign Up)</h3>
     <input type="text" id="newUser" placeholder="Choose a username">
+    <input type="email" id="newEmail" placeholder="Enter your email address">
     <input type="password" id="newPass" placeholder="Choose a password">
     <button onclick="signUp()">Sign Up</button>
 
-    <hr style="border-color: #333; margin: 15px 0;">
+    <hr style="border-color: #333; margin: 20px 0;">
 
-    <!-- LOGIN SECTION -->
     <h3>2. Member Login</h3>
     <input type="text" id="loginUser" placeholder="Enter username">
     <input type="password" id="loginPass" placeholder="Enter password">
-    <button onclick="logIn()">Login</button>
+    <button onclick="logIn()">Login & Send Alert</button>
   </div>
 
-  <!-- SECRET DASHBOARD (Hidden until login) -->
+  <!-- SECRET DASHBOARD -->
   <div class="box" id="dashboard" style="display: none;">
     <h2 id="welcomeText">Welcome!</h2>
-    <p>Status: Authenticated Cybersecurity Student</p>
+    <p>Status: Authenticated FUTMinna Cyber Student</p>
+    <p id="emailStatus" style="color: #58a6ff; font-size: 13px;"></p>
     <button onclick="logOut()">Logout</button>
   </div>
 
   <script>
-    // Save new account to phone's browser storage
+    // Paste your Public Key inside the quotes below:
+    emailjs.init("YOUR_PUBLIC_KEY");
+
     function signUp() {
       let user = document.getElementById("newUser").value;
+      let email = document.getElementById("newEmail").value;
       let pass = document.getElementById("newPass").value;
-      if (user === "" || pass === "") {
-        alert("Please fill in both username and password!");
+
+      if (user === "" || email === "" || pass === "") {
+        alert("Please fill in username, email, and password!");
         return;
       }
       localStorage.setItem("savedUser", user);
+      localStorage.setItem("savedEmail", email);
       localStorage.setItem("savedPass", pass);
       alert("Account created for " + user + "! Now log in below.");
     }
 
-    // Check if entered details match saved account
     function logIn() {
       let user = document.getElementById("loginUser").value;
       let pass = document.getElementById("loginPass").value;
       let storedUser = localStorage.getItem("savedUser");
+      let storedEmail = localStorage.getItem("savedEmail");
       let storedPass = localStorage.getItem("savedPass");
 
       if (user === storedUser && pass === storedPass && user !== null) {
         document.getElementById("authSection").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
         document.getElementById("welcomeText").innerText = "Welcome, " + user + "!";
+        document.getElementById("emailStatus").innerText = "Sending login alert to " + storedEmail + "...";
+
+        // Paste your Service ID inside the first quotes below:
+        emailjs.send("sOFFrI-L1imwVX6C1", "template_j5t7irq", {
+          user_name: user,
+          to_email: storedEmail
+        }).then(function() {
+          document.getElementById("emailStatus").innerText = "Security alert sent to " + storedEmail + "!";
+        }, function(error) {
+          document.getElementById("emailStatus").innerText = "Logged in (Email alert failed: check Service ID or Public Key).";
+        });
+
       } else {
         alert("Access Denied: Wrong username or password!");
       }
     }
 
-    // Hide dashboard and show login again
     function logOut() {
       document.getElementById("dashboard").style.display = "none";
       document.getElementById("authSection").style.display = "block";
@@ -74,4 +130,5 @@
   </script>
 
 </body>
-</html>
+                                        </html>
+  
