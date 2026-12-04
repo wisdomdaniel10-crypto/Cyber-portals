@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FUTMinna Cyber Portal</title>
+  <style>
+    body { background-color: #0d1117; color: #00ff41; font-family: monospace; padding: 20px; }
+    .box { border: 1px solid #00ff41; padding: 15px; margin-bottom: 20px; max-width: 350px; }
+    input { width: 90%; padding: 8px; margin: 6px 0; background: #161b22; color: white; border: 1px solid #00ff41; }
+    button { padding: 8px 15px; background: #00ff41; color: black; font-weight: bold; border: none; cursor: pointer; margin-top: 5px; }
+  </style>
+</head>
+<body>
+
+  <h1>FUTMinna Cyber Portal</h1>
+
+  <!-- SIGN UP SECTION -->
+  <div class="box" id="authSection">
+    <h3>1. Create Account (Sign Up)</h3>
+    <input type="text" id="newUser" placeholder="Choose a username">
+    <input type="password" id="newPass" placeholder="Choose a password">
+    <button onclick="signUp()">Sign Up</button>
+
+    <hr style="border-color: #333; margin: 15px 0;">
+
+    <!-- LOGIN SECTION -->
+    <h3>2. Member Login</h3>
+    <input type="text" id="loginUser" placeholder="Enter username">
+    <input type="password" id="loginPass" placeholder="Enter password">
+    <button onclick="logIn()">Login</button>
+  </div>
+
+  <!-- SECRET DASHBOARD (Hidden until login) -->
+  <div class="box" id="dashboard" style="display: none;">
+    <h2 id="welcomeText">Welcome!</h2>
+    <p>Status: Authenticated Cybersecurity Student</p>
+    <button onclick="logOut()">Logout</button>
+  </div>
+
+  <script>
+    // Save new account to phone's browser storage
+    function signUp() {
+      let user = document.getElementById("newUser").value;
+      let pass = document.getElementById("newPass").value;
+      if (user === "" || pass === "") {
+        alert("Please fill in both username and password!");
+        return;
+      }
+      localStorage.setItem("savedUser", user);
+      localStorage.setItem("savedPass", pass);
+      alert("Account created for " + user + "! Now log in below.");
+    }
+
+    // Check if entered details match saved account
+    function logIn() {
+      let user = document.getElementById("loginUser").value;
+      let pass = document.getElementById("loginPass").value;
+      let storedUser = localStorage.getItem("savedUser");
+      let storedPass = localStorage.getItem("savedPass");
+
+      if (user === storedUser && pass === storedPass && user !== null) {
+        document.getElementById("authSection").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("welcomeText").innerText = "Welcome, " + user + "!";
+      } else {
+        alert("Access Denied: Wrong username or password!");
+      }
+    }
+
+    // Hide dashboard and show login again
+    function logOut() {
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("authSection").style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
